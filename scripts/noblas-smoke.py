@@ -26,10 +26,12 @@ def main() -> None:
         print(f"Wheel: {wheel.name} ({wheel.stat().st_size:,} bytes, {len(pyds)} .pyd files, 0 BLAS DLLs)")
 
     cfg = np.show_config(mode="dicts")
-    blas_found = cfg["Build Dependencies"]["blas"]["found"]
-    lapack_found = cfg["Build Dependencies"]["lapack"]["found"]
-    assert not blas_found, f"Expected blas.found=False, got {cfg['Build Dependencies']['blas']}"
-    assert not lapack_found, f"Expected lapack.found=False, got {cfg['Build Dependencies']['lapack']}"
+    deps = cfg.get("Build Dependencies", {})
+    print("Build Dependencies:", deps)
+    blas_found = bool(deps.get("blas", {}).get("found", False))
+    lapack_found = bool(deps.get("lapack", {}).get("found", False))
+    assert not blas_found, f"Expected no BLAS, got {deps.get('blas')}"
+    assert not lapack_found, f"Expected no LAPACK, got {deps.get('lapack')}"
 
     rng = np.random.default_rng(42)
     a = rng.standard_normal((64, 32), dtype=np.float32)
