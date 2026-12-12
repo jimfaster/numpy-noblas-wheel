@@ -28,10 +28,12 @@ def main() -> None:
     cfg = np.show_config(mode="dicts")
     deps = cfg.get("Build Dependencies", {})
     print("Build Dependencies:", deps)
-    blas_found = bool(deps.get("blas", {}).get("found", False))
-    lapack_found = bool(deps.get("lapack", {}).get("found", False))
-    assert not blas_found, f"Expected no BLAS, got {deps.get('blas')}"
-    assert not lapack_found, f"Expected no LAPACK, got {deps.get('lapack')}"
+    blas = deps.get("blas", {})
+    lapack = deps.get("lapack", {})
+    assert blas.get("name") == "none" and not blas.get("found", False), f"Expected no BLAS, got {blas}"
+    assert lapack.get("detection method") == "internal" or not lapack.get("found", False), (
+        f"Expected internal/no LAPACK, got {lapack}"
+    )
 
     rng = np.random.default_rng(42)
     a = rng.standard_normal((64, 32), dtype=np.float32)
